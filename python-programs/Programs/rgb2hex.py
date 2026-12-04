@@ -30,7 +30,7 @@ def ten2sixteen(number: int) -> str:
 
 def rgb2hex(rgb: list[int]) -> str:
     if len(rgb) != 3:
-        raise ValueError('rgb lenght must be exact 3')
+        raise ValueError('rgb length must be exact 3')
 
     r, g, b = rgb
     return '#' + ten2sixteen(r) + ten2sixteen(g) + ten2sixteen(b)

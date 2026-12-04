@@ -6,9 +6,7 @@
 
 # Horner's method
 def sixteen2ten(int16: str) -> int:
-    hex_str = int16.strip().upper()
-    if hex_str.startswith('0x'):
-        hex_str = hex_str[2:]
+    hex_str = int16.strip().upper().lstrip('0x')
     result = 0
     for ch in hex_str:
         if '0' <= ch <= '9':
