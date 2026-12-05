@@ -47,9 +47,16 @@ int main(void) {
   send(client_socket, message, strlen(message), 0);
 
   char buffer[2048];
-  recv(client_socket, buffer, 2048, 0);
+  ssize_t received = recv(client_socket, buffer, 2048, 0);
 
-  printf("%s", buffer);
+  if (received > 0) {
+    buffer[received] = '\0';
+    printf("%s", buffer);
+  } else if (received == 0) {
+    printf("client disconnected\n");
+  } else {
+    perror("Recv");
+  }
 
   close(client_socket);
   close(server_socket);
