@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ucrt64]
+@="MSYS2 UCRT64 Bash Here"
+"Icon"="\"C:\\msys64\\ucrt64.ico\""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\ucrt64\command]
+@="C:\\msys64\\msys2_shell.cmd -ucrt64 -where \"%V/\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ucrt64]
+@="MSYS2 UCRT64 Bash Here"
+"Icon"="\"C:\\msys64\\ucrt64.ico\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\ucrt64\command]
+@="C:\\msys64\\msys2_shell.cmd -ucrt64 -where \"%V/\""
