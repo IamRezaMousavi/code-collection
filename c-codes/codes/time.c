@@ -2,59 +2,48 @@
  * @Author: S.Reza Mousavi
  * @Date:   2021-12-23 18:32:29
  * @Last Modified by:   Reza Mousavi
- * @Last Modified time: 2026-01-16 06:24:26
+ * @Last Modified time: 2026-12-10 17:06:08
  */
+
 #include <stdio.h>
 #include <time.h>
 
-// For Find Clock Ticks
-void clock_ticks();
-void printTime(struct tm *);
-void formatTime(struct tm *);
+void printTime(struct tm *tm_info) {
+  printf("  Seconds = %d\n", tm_info->tm_sec);         // range 0 to 59
+  printf("  Minutes = %d\n", tm_info->tm_min);         // range 0 to 59
+  printf("    Hours = %d\n", tm_info->tm_hour);        // range 0 to 23
+  printf("Month Day = %d\n", tm_info->tm_mday);        // range 1 to 31
+  printf("    Month = %d\n", tm_info->tm_mon + 1);     // range 0 to 11
+  printf("     Year = %d\n", tm_info->tm_year + 1900); // since 1900
+  printf(" Week Day = %d\n", tm_info->tm_wday);        // range 0 to 6
+  printf(" Year Day = %d\n", tm_info->tm_yday + 1);    // range 0 to 365
+  printf(" Daylight = %d\n", tm_info->tm_isdst);       // Daylight saving time
+}
+
+void formatTime(struct tm *tm_info) {
+  char buffer[20];
+  strftime(buffer, 20, "%I:%M:%S %p.", tm_info);
+  printf("Time is %s\n", buffer);
+}
 
 int main(int argc, const char *argv[]) {
-  time_t start = time(NULL);
-  struct tm *startPtr = localtime(&start);
-  formatTime(startPtr);
-  printTime(startPtr);
+  time_t start = time(NULL); // Unix Timestamp
 
-  printf("%s", ctime(&start));
+  struct tm start_tm;
+  localtime_r(&start, &start_tm);
+
+  formatTime(&start_tm);
+  printTime(&start_tm);
+
+  char buffer[32];
+  printf("%s", ctime_r(&start, buffer));
   // or
-  printf("%s", asctime(startPtr));
+  printf("%s", asctime_r(&start_tm, buffer));
 
   double seconds = difftime(time(NULL), start);
-  printf("Difftime(time(NULL), start) = %.fs\n", seconds);
+  printf("Difftime(end, start) = %.fs\n", seconds);
 
   return 0;
-}
-
-void clock_ticks() {
-  clock_t t = clock();
-
-  int count = 100000;
-  for (size_t i = 0; i < count; i++)
-    printf("%ld\n", i);
-
-  t = clock() - t;
-  printf("No. of clicks %ld clicks (%f seconds).\n", t, ((float)t) / CLOCKS_PER_SEC);
-}
-
-void printTime(struct tm *Time) {
-  printf("  Seconds = %d\n", Time->tm_sec);         // range 0 to 59
-  printf("  Minutes = %d\n", Time->tm_min);         // range 0 to 59
-  printf("    Hours = %d\n", Time->tm_hour);        // range 0 to 23
-  printf("Month Day = %d\n", Time->tm_mday);        // range 1 to 31
-  printf("    Month = %d\n", Time->tm_mon + 1);     // range 0 to 11
-  printf("     Year = %d\n", Time->tm_year + 1900); // since 1900
-  printf(" Week Day = %d\n", Time->tm_wday);        // range 0 to 6
-  printf(" Year Day = %d\n", Time->tm_yday + 1);    // range 0 to 365
-  printf(" Daylight = %d\n", Time->tm_isdst);       // Daylight saving time
-}
-
-void formatTime(struct tm *time) {
-  char buffer[20];
-  strftime(buffer, 20, "%I:%M:%S %p.", time);
-  printf("Time is %s\n", buffer);
 }
 
 /*

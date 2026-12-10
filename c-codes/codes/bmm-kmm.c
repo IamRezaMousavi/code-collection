@@ -2,11 +2,11 @@
  * @Author: S.Reza Mousavi
  * @Date:   2021-12-23 18:32:28
  * @Last Modified by:   Reza Mousavi
- * @Last Modified time: 2025-11-02 20:48:12
+ * @Last Modified time: 2026-12-10 16:51:09
  */
 #include <stdio.h>
 
-int gcm(int a, int b) {
+int gcd(int a, int b) {
   while (b != 0) {
     int temp = b;
     b = a % b;
@@ -19,9 +19,9 @@ int lcm(int a, int b) {
   /*
                 a * b
   LCM(a, b) = -----------
-               gcm(a, b)
+               gcd(a, b)
   */
-  return a / gcm(a, b) * b;
+  return a / gcd(a, b) * b;
 }
 
 int main(int argc, const char *argv[]) {
@@ -29,7 +29,8 @@ int main(int argc, const char *argv[]) {
   printf("Please Enter two number:");
   scanf("%d %d", &x, &y);
 
-  printf("%d\n", lcm(y, x));
+  printf("GCD: %d\n", gcd(y, x));
+  printf("LCM: %d\n", lcm(y, x));
 
   return 0;
 }

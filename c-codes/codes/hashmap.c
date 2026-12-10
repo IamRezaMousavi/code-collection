@@ -1,10 +1,40 @@
 /**
  * @Author: Reza Mousavi
- * @Date:   2025-08-25 01:42:44
+ * @Date:   2025-08-25 01:42:49
  * @Last Modified by:   Reza Mousavi
- * @Last Modified time: 2026-01-23 18:58:35
+ * @Last Modified time: 2026-12-10 17:19:45
  */
-#include "hashmap.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define HASHMAP_SIZE 101
+#define BUCKET_CAPACITY 10
+#define MAX_KEY_LEN 32
+#define MAX_VALUE_LEN 64
+
+typedef struct Node {
+  char key[MAX_KEY_LEN];
+  char value[MAX_VALUE_LEN];
+  uint32_t hash;
+} Node;
+
+typedef struct Bucket {
+  Node nodes[BUCKET_CAPACITY];
+  size_t count;
+} Bucket;
+
+typedef struct HashMap {
+  Bucket buckets[HASHMAP_SIZE];
+} HashMap;
+
+void map_init(HashMap *hashmap);
+bool map_set(HashMap *hashmap, const char *key, const char *value);
+const char *map_get(const HashMap *hashmap, const char *key);
+bool map_delete(HashMap *hashmap, const char *key);
+void map_foreach(const HashMap *hashmap, void (*callback)(const char *, const char *));
+void map_clear(HashMap *hashmap);
 
 #include <stdint.h>
 #include <string.h>
@@ -163,4 +193,39 @@ void map_foreach(const HashMap *hashmap, void (*callback)(const char *, const ch
 void map_clear(HashMap *hashmap) {
   for (int i = 0; i < HASHMAP_SIZE; i++)
     hashmap->buckets[i].count = 0;
+}
+
+#include <stdio.h>
+
+void print_key_value(const char *key, const char *value) {
+  printf("Key: %s => Value: %s\n", key, value);
+}
+
+int main() {
+  printf("sizeof(HashMap) = %zu\n", sizeof(HashMap)); // 99.42 KiB
+
+  HashMap hashmap;
+  map_init(&hashmap);
+
+  map_set(&hashmap, "name", "reza");
+  map_set(&hashmap, "age", "24");
+  map_set(&hashmap, "city", "tehran");
+
+  printf("name:   %s\n", map_get(&hashmap, "name"));
+  printf("age:    %s\n", map_get(&hashmap, "age"));
+  printf("city:   %s\n", map_get(&hashmap, "city"));
+  printf("home:   %s\n", map_get(&hashmap, "home"));
+
+  printf("=============\n");
+
+  map_foreach(&hashmap, print_key_value);
+
+  printf("=============\n");
+
+  map_delete(&hashmap, "age");
+  map_foreach(&hashmap, print_key_value);
+
+  map_clear(&hashmap);
+
+  return 0;
 }
