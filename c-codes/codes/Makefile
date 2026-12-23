@@ -1,9 +1,9 @@
 CC := gcc
 CXX := g++
-CFLAGS := -Wall -Wextra -pedantic -O2
-CXXFLAGS := -Wall -Wextra -pedantic -O2 -std=c++20
+CFLAGS   := -O2 -Wall -Wall -Wextra -pedantic
+CXXFLAGS := $(CFLAGS) -std=c++20
 
-TARGETS := server weather db
+all: server weather db
 
 db: db.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(shell pkg-config libmariadb --cflags --libs)
@@ -16,4 +16,7 @@ else
 endif
 
 weather: weather.c
-	$(CC) $(CFLAGS) $< -o $@ -lcurl
+	$(CC) $(CFLAGS) $< -o $@ $(shell pkg-config --cflags --libs libcurl libcjson)
+
+clean:
+	rm -rf server weather db

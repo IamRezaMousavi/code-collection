@@ -1,49 +1,42 @@
 PROJECT := core
 
 SRC_DIR   := src
-INC_DIR   := inc
+INC_DIR   := include
 BUILD_DIR := build
+PACKAGES  :=
 
 CC       := cc
 CXX      := c++
-CFLAGS   := -O2 -Wall -Wextra
+CFLAGS   := -O2 -Wall -Wextra $(shell pkg-config --cflags $(PACKAGES))
 CXXFLAGS := $(CFLAGS) -std=c++20
 LDFLAGS  :=
-LDLIBS   :=
+LDLIBS   := $(shell pkg-config --libs $(PACKAGES))
 
-TARGETS := $(BUILD_DIR)/$(PROJECT)
+OBJS     := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(wildcard $(SRC_DIR)/*.c))
+OBJS     += $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(wildcard $(SRC_DIR)/*.cpp))
+DEPS     := $(patsubst %.o,%.d,$(OBJS))
 
-C_SRCS   := $(wildcard $(SRC_DIR)/*.c)
-CPP_SRCS := $(wildcard $(SRC_DIR)/*.cpp)
-HDRS     := $(wildcard $(INC_DIR)/*.h $(INC_DIR)/*.hpp)
-
-C_OBJS   := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(C_SRCS))
-CPP_OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(CPP_SRCS))
-OBJS     := $(C_OBJS) $(CPP_OBJS)
-
-C_DEPS   := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.d,$(C_SRCS))
-CPP_DEPS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.d,$(CPP_SRCS))
-DEPS     := $(C_DEPS) $(CPP_DEPS)
+TARGET    := $(BUILD_DIR)/$(PROJECT)
 
 Q := @
 E := $(Q)echo
 
-all: prepare $(TARGETS)
+all: $(TARGET)
 
-prepare:
-	$(Q) mkdir -p $(BUILD_DIR)
+$(BUILD_DIR):
+	$(Q) mkdir -p $@
 
-$(TARGETS): $(OBJS)
+$(TARGET): $(OBJS)
 	$(E) "  LINK     " $@
-	$(Q) $(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS)
+	$(Q) $(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(E) "  CC       " $<
-	$(Q) $(CC) $(CFLAGS) -I$(INC_DIR) -MMD -MP -MF $(patsubst %.o,%.d,$@) -MT $@ -c $< -o $@
+	$(Q) $(CC) $(CFLAGS) -I$(INC_DIR) -MMD -MP -c $< -o $@
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
 	$(E) "  CXX      " $<
-	$(Q) $(CXX) $(CXXFLAGS) -I$(INC_DIR) -MMD -MP -MF $(patsubst %.o,%.d,$@) -MT $@ -c $< -o $@
+	$(Q) $(CXX) $(CXXFLAGS) -I$(INC_DIR) -MMD -MP -c $< -o $@
 
 clean:
 	$(E) "  CLEAN"
@@ -51,4 +44,4 @@ clean:
 
 -include $(DEPS)
 
-.PHONY: all prepare clean
+.PHONY: all clean
