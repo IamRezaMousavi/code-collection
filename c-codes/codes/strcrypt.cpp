@@ -2,6 +2,7 @@
 #define STRCRYPT_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 
 namespace strcrypt {
@@ -13,7 +14,7 @@ namespace strcrypt {
 template <std::size_t N>
 class encrypted_string {
 public:
-  constexpr encrypted_string(const char (&str)[N], unsigned char key) : data_{}, key_(key) {
+  constexpr encrypted_string(const char (&str)[N], std::uint8_t key) : data_{}, key_(key) {
     for (std::size_t i = 0; i < N - 1; ++i) {
       data_[i] = crypt_char(str[i], key, i);
     }
@@ -33,13 +34,13 @@ public:
   }
 
 private:
-  static constexpr char crypt_char(char value, unsigned char key, std::size_t index) {
-    return static_cast<char>(static_cast<unsigned char>(value) ^ static_cast<unsigned char>(key + index * 17));
+  static constexpr char crypt_char(char value, std::uint8_t key, std::size_t index) {
+    return static_cast<char>(static_cast<std::uint8_t>(value) ^ static_cast<std::uint8_t>(key + index * 17));
   }
 
 private:
   char data_[N];
-  unsigned char key_;
+  std::uint8_t key_;
 };
 
 #else
@@ -82,16 +83,16 @@ struct make_index_sequence<1> {
 template <std::size_t N>
 class encrypted_string {
 private:
-  static constexpr char encrypt_char(char value, unsigned char key, std::size_t index) {
-    return static_cast<char>(static_cast<unsigned char>(value) ^ static_cast<unsigned char>(key + index * 17));
+  static constexpr char encrypt_char(char value, std::uint8_t key, std::size_t index) {
+    return static_cast<char>(static_cast<std::uint8_t>(value) ^ static_cast<std::uint8_t>(key + index * 17));
   }
 
   template <std::size_t... Indices>
-  constexpr encrypted_string(const char (&str)[N], unsigned char key, index_sequence<Indices...>)
+  constexpr encrypted_string(const char (&str)[N], std::uint8_t key, index_sequence<Indices...>)
       : data_{encrypt_char(str[Indices], key, Indices)..., '\0'}, key_(key) {}
 
 public:
-  constexpr encrypted_string(const char (&str)[N], unsigned char key)
+  constexpr encrypted_string(const char (&str)[N], std::uint8_t key)
       : encrypted_string(str, key, typename make_index_sequence<N - 1>::type()) {}
 
   std::string decrypt() const {
@@ -107,19 +108,19 @@ public:
 
 private:
   char data_[N];
-  unsigned char key_;
+  std::uint8_t key_;
 };
 
 #endif
 
 template <std::size_t N>
-constexpr encrypted_string<N> make_encrypted(const char (&str)[N], unsigned char key) {
+constexpr encrypted_string<N> make_encrypted(const char (&str)[N], std::uint8_t key) {
   return encrypted_string<N>(str, key);
 }
 
 } // namespace strcrypt
 
-#define STRCRYPT(str) (::strcrypt::make_encrypted(str, static_cast<unsigned char>(__LINE__ * 31 + 17)))
+#define STRCRYPT(str) (::strcrypt::make_encrypted(str, static_cast<std::uint8_t>(__LINE__ * 31 + 17)))
 
 #endif // STRCRYPT_HPP
 
