@@ -12,7 +12,7 @@ int main() {
 
   const double EPS = 1e-9;
 
-  if (std::fabs(a) < EPS) { // a == 0
+  if (std::fabs(a) < EPS) {   // a == 0
     if (std::fabs(b) < EPS) { // b == 0
       printf("IMPOSSIBLE\n");
     } else {
