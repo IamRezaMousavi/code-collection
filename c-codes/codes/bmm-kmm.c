@@ -2,20 +2,27 @@
  * @Author: S.Reza Mousavi
  * @Date:   2021-12-23 18:32:28
  * @Last Modified by:   Reza Mousavi
- * @Last Modified time: 2026-12-10 16:51:09
+ * @Last Modified time: 2026-12-25 00:43:41
  */
+
+/*
+ * https://quera.org/problemset/590
+ */
+
+#include <inttypes.h>
+#include <stdint.h>
 #include <stdio.h>
 
-int gcd(int a, int b) {
+uint64_t gcd(uint64_t a, uint64_t b) {
   while (b != 0) {
-    int temp = b;
+    uint64_t temp = b;
     b = a % b;
     a = temp;
   }
   return a;
 }
 
-int lcm(int a, int b) {
+uint64_t lcm(uint64_t a, uint64_t b) {
   /*
                 a * b
   LCM(a, b) = -----------
@@ -25,12 +32,8 @@ int lcm(int a, int b) {
 }
 
 int main(int argc, const char *argv[]) {
-  int x, y;
-  printf("Please Enter two number:");
-  scanf("%d %d", &x, &y);
-
-  printf("GCD: %d\n", gcd(y, x));
-  printf("LCM: %d\n", lcm(y, x));
-
+  uint64_t x, y;
+  scanf("%" SCNu64 " %" SCNu64, &x, &y);
+  printf("%" PRIu64 " %" PRIu64 "\n", gcd(x, y), lcm(x, y));
   return 0;
 }
