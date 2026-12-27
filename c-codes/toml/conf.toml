@@ -1,0 +1,56 @@
+title = "TOML 1.1 Configuration"
+
+[server]
+host = "localhost"
+port = 8080
+enabled = true
+timeout = 3.5
+
+[database]
+host = '127.0.0.1'
+port = 5432
+username = "admin"
+
+[network]
+ports = [80, 443, 8080]
+address = "192.168.1.1"
+
+[application]
+version = "1.1.0"
+created = 2026-12-27T12:30:45Z
+start_time = 08:30
+date = 2026-12-27
+
+description = """
+This is a multiline
+basic string.
+"""
+
+script = '''
+#!/ bin / bash
+echo "Hello World"
+'''
+
+numbers = [
+    123,
+    0xFF,
+    0o755,
+    0b1010,
+    1_000_000,
+    3.14,
+    1e10,
+]
+
+settings = {
+    debug = true,
+    timeout = 30,
+    retries = 5,
+}
+
+[[users]]
+name = "Ali"
+age = 25
+
+[[users]]
+name = "Reza"
+age = 30
