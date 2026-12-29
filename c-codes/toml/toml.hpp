@@ -116,7 +116,7 @@ inline int hex_digit(char character) {
 }
 } // namespace details
 namespace utf8 {
-inline void validate(std::string text) {
+inline void validate(const std::string &text) {
   for (std::size_t position = 0; position < text.size();) {
     unsigned byte = static_cast<unsigned char>(text[position++]);
     if (byte < 128)
@@ -181,7 +181,7 @@ private:
     return offset < source_.size() - position_ ? source_[position_ + offset] : '\0';
   }
 
-  [[noreturn]] void fail(std::string message) const {
+  [[noreturn]] void fail(const std::string &message) const {
     throw std::runtime_error(std::to_string(line_) + ":" + std::to_string(column_) + ": " + message);
   }
 
@@ -295,7 +295,7 @@ private:
   }
 
 public:
-  explicit Lexer(std::string source) : source_(source) { utf8::validate(source_); }
+  explicit Lexer(const std::string &source) : source_(source) { utf8::validate(source_); }
 
   bool eof() const { return position_ == source_.size(); }
 
@@ -347,7 +347,7 @@ private:
   std::size_t position_ = 0;
 
 public:
-  explicit TokenStream(std::vector<Token> tokens) : tokens_(tokens) {
+  explicit TokenStream(const std::vector<Token> &tokens) : tokens_(tokens) {
     if (tokens_.empty() || tokens_.back().type != TokenType::End)
       throw std::invalid_argument("Missing End token");
   }
@@ -394,7 +394,7 @@ public:
     position_ = position;
   }
 
-  [[noreturn]] void fail(std::string message) const {
+  [[noreturn]] void fail(const std::string &message) const {
     const auto token = peek();
     throw std::runtime_error(std::to_string(token.line) + ":" + std::to_string(token.column) + ": " + message);
   }
@@ -430,8 +430,8 @@ struct Value {
   Time time;
 
   bool is(ValueType expected) const { return type == expected; }
-  bool contains(std::string key) const { return is(ValueType::Table) && table.count(key) != 0; }
-  Value at(std::string key) const { return table.at(key); }
+  bool contains(const std::string &key) const { return is(ValueType::Table) && table.count(key) != 0; }
+  Value at(const std::string &key) const { return table.at(key); }
   Value at(std::size_t index) const { return array.at(index); }
 
 private:
@@ -449,7 +449,7 @@ private:
 
 class Parser {
 public:
-  explicit Parser(std::vector<Token> tokens) : stream_(tokens) {}
+  explicit Parser(const std::vector<Token> &tokens) : stream_(tokens) {}
 
   Value parse() {
     stream_.rewind(0);
@@ -474,7 +474,7 @@ public:
 private:
   TokenStream stream_;
 
-  [[noreturn]] void fail(std::string message) const { stream_.fail(message); }
+  [[noreturn]] void fail(const std::string &message) const { stream_.fail(message); }
   void skip_whitespace() { stream_.skip(TokenType::Whitespace); }
   void skip_trivia() {
     while (stream_.check(TokenType::Whitespace) || stream_.check(TokenType::Newline) ||
@@ -650,7 +650,7 @@ private:
 
   static bool is_leap_year(int year) { return year % 400 == 0 || (year % 4 == 0 && year % 100 != 0); }
 
-  Time offset_time(std::string text, int year, int month, int day, std::size_t offset_position) {
+  Time offset_time(const std::string &text, int year, int month, int day, std::size_t offset_position) {
     // Unix epoch, independent of the host's local timezone.
     std::int64_t days = 0;
     for (int current_year = 1970; current_year < year; ++current_year)
@@ -683,7 +683,7 @@ private:
     return Time(std::chrono::milliseconds(seconds * 1000 + milliseconds));
   }
 
-  std::string decode_string(const Token token) {
+  std::string decode_string(const Token &token) {
     const bool basic = token.type == TokenType::BasicString || token.type == TokenType::MultilineBasicString;
     const bool multiline =
         token.type == TokenType::MultilineBasicString || token.type == TokenType::MultilineLiteralString;
@@ -771,7 +771,7 @@ private:
     return result;
   }
 
-  std::int64_t parse_integer(const std::string text) {
+  std::int64_t parse_integer(const std::string &text) {
     std::size_t position = 0;
     bool negative = false;
     int base = 10;
@@ -819,7 +819,7 @@ private:
     return negative ? -static_cast<std::int64_t>(result) : static_cast<std::int64_t>(result);
   }
 
-  std::size_t scan_digits(const std::string text, std::size_t position) {
+  std::size_t scan_digits(const std::string &text, std::size_t position) {
     if (position >= text.size() || !details::is_digit(text[position]))
       fail("Expected digit");
     ++position;
@@ -837,7 +837,7 @@ private:
     return position;
   }
 
-  double parse_float(const std::string text) {
+  double parse_float(const std::string &text) {
     std::size_t position = 0;
     if (text[position] == '+' || text[position] == '-')
       ++position;
@@ -872,7 +872,7 @@ private:
     return result;
   }
 
-  int read_number(const std::string text, std::size_t position, std::size_t count) {
+  int read_number(const std::string &text, std::size_t position, std::size_t count) {
     if (position > text.size() || count > text.size() - position)
       fail("Incomplete date/time");
     int result = 0;
@@ -884,7 +884,7 @@ private:
     return result;
   }
 
-  std::size_t validate_time(const std::string text, std::size_t position) {
+  std::size_t validate_time(const std::string &text, std::size_t position) {
     if (position > text.size() || text.size() - position < 5 || text[position + 2] != ':')
       fail("Invalid time");
     if (read_number(text, position, 2) > 23 || read_number(text, position + 3, 2) > 59)
@@ -906,7 +906,7 @@ private:
     return position;
   }
 
-  Value parse_datetime(const std::string text) {
+  Value parse_datetime(const std::string &text) {
     Value value;
     value.string = text;
     const bool has_date = text.size() >= 10 && text[4] == '-' && text[7] == '-';
@@ -987,7 +987,7 @@ private:
   }
 };
 
-inline Value parse(std::string source) {
+inline Value parse(const std::string &source) {
   Lexer lexer(source);
   Parser parser(lexer.tokenize());
   return parser.parse();

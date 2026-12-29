@@ -1,10 +1,29 @@
 #include "toml.hpp"
 
 #include <cassert>
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+
+class Timer {
+public:
+  Timer() { start = std::chrono::steady_clock::now(); }
+
+  ~Timer() { Stop(); }
+
+  void Stop() {
+    std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+    std::cout << "Time difference = " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count()
+              << "[µs]" << std::endl;
+    std::cout << "Time difference = " << std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count()
+              << "[ns]" << std::endl;
+  }
+
+private:
+  std::chrono::steady_clock::time_point start;
+};
 
 int main() {
   std::ifstream file("conf.toml", std::ios::binary);
@@ -13,7 +32,13 @@ int main() {
   buffer << file.rdbuf();
   toml::Lexer lexer(buffer.str());
   toml::Parser parser(lexer.tokenize());
-  const auto document = parser.parse();
+  toml::Value document;
+  {
+    Timer timer;
+    toml::Lexer lexer(buffer.str());
+    toml::Parser parser(lexer.tokenize());
+    document = parser.parse();
+  }
   assert(document.is(toml::ValueType::Table));
   assert(document.table.size() == 6);
   assert(document.at("title").is(toml::ValueType::String));

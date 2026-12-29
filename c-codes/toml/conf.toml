@@ -27,7 +27,7 @@ basic string.
 """
 
 script = '''
-#!/ bin / bash
+#!/bin/bash
 echo "Hello World"
 '''
 
